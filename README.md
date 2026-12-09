@@ -6,15 +6,17 @@ Data collection for a study of the gap between Kalshi prediction market prices a
 
 Collection, backfill, a first alignment of the rates data, a first calibration table for the S&P 500 ladder, and matching of closing option chains with the next day ladder. The calibration table is a descriptive baseline from one pass over the data, and the matching covers three sessions. Neither is a tested finding.
 
+From 2026-11-25 the study compares the same day's 16:00 ladder with SPXW options expiring that day, in a snapshot taken each session from 12:00 Eastern and matched at the time of the option quotes, because closing chains can no longer be collected and the next day ladder only opens at the close (Amendments 2 and 3 of the pre-registration). The tests were written down before the sample was large enough to run them. [docs/hypotheses.md](docs/hypotheses.md), frozen on 2026-11-24, fixes the unit, filters, sample size, hypotheses and multiple testing rule. No test runs before 60 settled sessions, and every specification that is run goes into `results/results_log.csv`.
+
 ## What the collector does
 
 `collector.py` takes one snapshot per run and writes it under `data/YYYY-MM-DD/`, named by the trading session it belongs to:
 
-- `*_spx_options.csv.gz`: SPX option quotes from the free Cboe delayed feed (about 15 minutes delayed), limited to expiries in the next 7 days plus the December year end expiries.
+- `*_spx_options.csv.gz`: SPX option quotes from the free Cboe delayed feed (about 15 minutes delayed), limited to expiries in the next 7 days plus the December year end expiries. When Cboe refuses the request, as it has for GitHub runners since 2026-11-19, the same chain comes from Yahoo Finance, without sizes or delta.
 - `*_kalshi.csv.gz`: every open Kalshi market in the S&P 500 above/below ladder (KXINXU) and the yearly range (KXINXY), with bid, ask, volume and open interest.
-- `data/manifest.csv`: one row per snapshot with fetch times, the SPX level and the kind of snapshot.
+- `data/manifest.csv`: one row per snapshot with fetch times, the SPX level, the kind of snapshot and the source of the option chain.
 
-There are two kinds. An intraday snapshot is taken while the index is still ticking. A closing snapshot is taken after the session ends, when the option chain holds its closing quotes until the next open, so a run any time overnight captures the same closing chain. Only one closing snapshot is kept per session.
+There are two kinds. An intraday snapshot is taken while the index is still ticking. A closing snapshot is taken after the session ends, when the option chain holds its closing quotes until the next open, so a run any time overnight captures the same closing chain. Only one closing snapshot is kept per session. Yahoo shows the live quotes of Cboe's overnight session, which opens at 20:15 Eastern, so a Yahoo chain taken after that is labelled overnight and is not used as the closing chain.
 
 The closing chain lines up with the next session's 16:00 above/below ladder. In the backfill, 97.3 percent of those ladders were already open by 16:15 Eastern on the previous trading day, when the option chain stops updating.
 
@@ -111,6 +113,24 @@ The gap is the Kalshi midpoint minus the option probability. At 16:15 the next d
 
 GitHub runs scheduled jobs late or skips them. Of the first eleven scheduled slots, from 14:35 UTC on 2026-11-16 to 16:35 UTC on 2026-11-17, one run started, at 23:28 UTC on 2026-11-16, almost two hours after the last slot of that day. The overnight slots exist so that any single run that does start is enough to save the closing chain.
 
+## Mac collector
+
+GitHub has run none of the intraday slots so far, so the `mac/` folder adds a second collector that runs on a Mac during US hours.
+
+- `mac/mac_collect.py` starts every 10 minutes through launchd and usually exits at once. It takes one intraday snapshot per US trading hour from 10:00 to 15:59 Eastern, at the first start from minute 20 of the hour, and the closing snapshot from 16:50 Eastern if GitHub has not saved it yet.
+- It pulls before deciding, so it sees snapshots GitHub has already pushed, and it rebases before pushing, so the two collectors do not collide.
+- The decision uses US Eastern time, so it keeps working when the Mac changes time zone. A Mac that is asleep or offline misses its slots.
+- At six intraday snapshots and one closing snapshot a day, the data grows by roughly 1.2 MB per trading day.
+
+To install, clone the repo on the Mac, stay on `main`, and run:
+
+```
+sh mac/install.sh            # installs and loads the launchd job, then prints a dry run
+sh mac/install.sh uninstall  # removes it
+```
+
+The log is at `~/Library/Logs/pmgap-collect.log`. The Mac needs to be able to push to the repo without a prompt, so check that a plain `git push` works from that clone first.
+
 ## Run locally
 
 ```
@@ -136,11 +156,16 @@ All are free and need no API key.
 
 - Kalshi public REST API: https://docs.kalshi.com
 - Cboe delayed quotes: https://www.cboe.com/delayed_quotes/spx/quote_table
+- Yahoo Finance option chains through the yfinance package, as a fallback
 - Atlanta Fed Market Probability Tracker: https://www.atlantafed.org/research-and-data/data/market-probability-tracker
 - New York Fed SOFR: https://www.newyorkfed.org/markets/reference-rates/sofr
 
 ## Known limits
 
+- No closing chain was saved for the sessions of 2026-11-19, 2026-11-20 and 2026-11-23, after Cboe started refusing GitHub runners and before the Yahoo fallback existed. Amendment 1 of [docs/hypotheses.md](docs/hypotheses.md) records the change of source.
+- The Yahoo fallback cannot supply closing chains: Yahoo keeps the closing quotes for only a short time after the 16:15 options close (at least until 16:45 on 2026-11-25, gone by 18:13) and then reports a bid and ask of zero for every option until 20:15 Eastern; see Amendment 4. The chain saved after the close of 2026-11-24 is therefore labelled `no_quotes` and not matched, and the collector now never records such a chain as a session's close (Amendment 2). Until the option side can be collected again, no new session enters the sample.
+- Yahoo chains have no bid or ask sizes and no delta, and their closing chain must be caught between the close and 20:15 Eastern.
+
 - Option quotes are delayed and Kalshi quotes are live, so the two files in a snapshot are not from the same instant. Align them in analysis using Kalshi candlesticks at the option timestamp.
-- Scheduled GitHub Actions runs can start late or not at all, so intraday coverage will be patchy.
+- Scheduled GitHub Actions runs can start late or not at all, so intraday coverage depends on the Mac collector being awake.
 - A run in the first half hour after the close is labelled intraday, although its quotes are already final. A later run still saves a separate closing snapshot.
