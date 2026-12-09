@@ -3,3 +3,5 @@ __pycache__/
 # Third party files that are not redistributed (see README)
 data/external/
 data/derived/rates_panel.csv
+# Raw Kalshi ladder backfills are rebuilt by backfill_ladder.py and not committed
+data/kalshi_ladders/

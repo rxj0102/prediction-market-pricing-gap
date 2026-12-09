@@ -131,6 +131,19 @@ sh mac/install.sh uninstall  # removes it
 
 The log is at `~/Library/Logs/pmgap-collect.log`. The Mac needs to be able to push to the repo without a prompt, so check that a plain `git push` works from that clone first.
 
+## CPI ladder densities: stopped at its gate
+
+A separate study asked whether the Kalshi monthly CPI ladder (KXCPI) forecasts the settled value better once it is repaired into a coherent distribution net of fees (D1) and then debiased with one linear in log odds map fitted on earlier events only (D2), compared with reading the midpoints naively (D0). [docs/hypotheses_ladder_density.md](docs/hypotheses_ladder_density.md) fixed the snapshot (close minus 24 hours), the densities, the scores and a stop rule before any density was computed. The code is the `ladderkit` package, `backfill_ladder.py` and `ladder_density_gate.py`.
+
+Result on 2026-12-09, from `results/ladder_density_KXCPI_summary.csv`. The study stops.
+
+- Only 27 of 65 settled events have 3 or more strikes with a two sided quote at the snapshot, below the pre-registered minimum of 30. Every 2026 event qualifies (11 of 11), but only 16 of 54 from 2021 to 2025 do; most earlier events show at most 2 quoted strikes a day before the release in the archived hourly candles.
+- Repair changed nothing. No usable ladder had midpoints out of order, and the fee-net bands always admitted a valid ladder, so D1 equals D0 on every event (H2: mean RPS difference 0.0, Holm p 1.0).
+- Fee-net static arbitrage is close to absent: 1 of 6,782 event-hours in the last 168 hours before release, in 1 of 65 events.
+- Debiasing is not distinguishable from the naive reading. On the 15 events with at least 12 earlier usable events, the mean RPS difference D2 minus D0 is -0.0062, bootstrap 95 percent interval -0.0458 to 0.0367 (H1: Holm p 1.0), and the log score is worse by 0.026 on average (not tested).
+
+The premise that Kalshi threshold ladders are routinely incoherent does not hold for CPI: near the release they are already valid distributions after fees. Each specification is in `results/results_log.csv`. Raw Kalshi candles for this study are not committed; `python backfill_ladder.py KXCPI` rebuilds them in about 40 minutes.
+
 ## Run locally
 
 ```
@@ -145,6 +158,9 @@ python calibrate_inxu.py           # calibration table
 python test_yes_tilt.py            # yes tilt and skew check
 python ladder_spreads.py           # ladder spreads by hours before settlement
 python match_close.py              # match closing chains with the next day ladder
+python backfill_ladder.py KXCPI    # CPI ladder markets and hourly candles, about 40 minutes
+python ladder_density_gate.py KXCPI  # ladder density gate, writes results/ladder_density_*
+python -m pytest test_ladderkit.py   # ladderkit tests
 ```
 
 ## Data sources
