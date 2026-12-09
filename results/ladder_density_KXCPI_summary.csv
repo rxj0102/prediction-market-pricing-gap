@@ -1,0 +1,34 @@
+quantity,value
+settled events,65
+events with a result and value > strike mismatch,0
+usable events at the primary snapshot,27
+events in the tests (at least 12 earlier usable events),15
+H1 D2 minus D0: mean RPS difference,-0.0062
+H1 D2 minus D0: bootstrap 95 percent interval,-0.04582 to 0.03665
+H1 D2 minus D0: t statistic,-0.283
+H1 D2 minus D0: unadjusted p,0.781
+H2 D1 minus D0: mean RPS difference,0.0
+H2 D1 minus D0: bootstrap 95 percent interval,-0.00000 to 0.00000
+H2 D1 minus D0: t statistic,0.421
+H2 D1 minus D0: unadjusted p,0.6802
+H1 D2 minus D0: Holm adjusted p,1.0
+H2 D1 minus D0: Holm adjusted p,1.0
+mean rps_d0 (tested events),0.35148
+mean rps_d1 (tested events),0.35148
+mean rps_d2 (tested events),0.34528
+mean log_d0 (tested events),-1.12159
+mean log_d1 (tested events),-1.12159
+mean log_d2 (tested events),-1.14751
+"log score D2 minus D0, mean (not tested)",-0.02592
+"log score D1 minus D0, mean (not tested)",-0.0
+usable events whose midpoints are not monotone,0
+usable events where the fee-net bands admit no valid ladder,0
+"last fitted map a, b","-0.1512, 1.549"
+"secondary snapshot, mean rps_d1 minus rps_d0 (not tested, 23 events)",0.0
+"secondary snapshot, mean rps_d2 minus rps_d0 (not tested, 23 events)",0.00804
+arbitrage: event-hours in the last 168 hours,6782
+arbitrage: share of all event-hours,0.0001 (0.0000 to 0.0005)
+arbitrage: share of event-hours with 2 or more quoted strikes,0.0002 (0.0000 to 0.0006)
+arbitrage: events with at least one arbitrage hour,1
+"arbitrage: median largest edge when present, dollars per pair",0.1549
+gate,stop

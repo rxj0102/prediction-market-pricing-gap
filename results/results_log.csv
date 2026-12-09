@@ -1,1 +1,5 @@
 date,specification,sessions,outcome,kept,reason
+2026-12-09,ladder density KXCPI: H1 RPS of D2 (debiased) minus D0 (naive) at close minus 24h,15 events,mean -0.0062; bootstrap 95% -0.0458 to 0.0367; Holm p 1.0,yes,pre-registered in docs/hypotheses_ladder_density.md
+2026-12-09,ladder density KXCPI: H2 RPS of D1 (repaired) minus D0 (naive) at close minus 24h,15 events,mean 0.0; Holm p 1.0; repair changed no ladder,yes,pre-registered in docs/hypotheses_ladder_density.md
+2026-12-09,ladder density KXCPI: fee-net static arbitrage share in last 168 hours,65 events (6782 event-hours),share 0.0001; 1 event with any arbitrage hour,yes,pre-registered descriptive statistic
+2026-12-09,ladder density KXCPI: secondary snapshot (last candle before close) RPS differences,23 events,D1 minus D0 0.0; D2 minus D0 0.0080,yes,pre-registered descriptive only
