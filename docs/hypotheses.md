@@ -71,3 +71,10 @@ Consequences, fixed before any test:
 | 16:45 | 555 of 687 | 16:15 |
 
 The chain the collector saved at 18:13 Eastern the same day had no quotes, and so did the one saved at 18:36 on 2026-11-24. So Yahoo keeps the closing quotes for at least 30 minutes after the 16:15 options close and blanks them some time before 18:13. Nothing in the plan changes: Amendment 3 stands, because a window that short cannot be met every session with the collectors' timing. The test chains were not saved to the repository and are not part of any sample; Kalshi listed no next day ladder that day because of the Thanksgiving holiday.
+
+**Amendment 5, 2026-12-09. Which sessions are eligible.** Written after a check of collection health that counted snapshots, quoted shares and ladder strikes only. No matched gap or Brier score was computed or looked at for any midday session.
+
+- First session. Amendment 3 is dated 2026-11-25 in its text but was committed at 21:17 Eastern on 2026-11-24, before the session of 2026-11-25 opened. The first session after the amendment is therefore 2026-11-25, and its midday snapshot (taken 13:19 Eastern, index quote 13:04) counts.
+- Early close sessions. On a day when the exchange closes early, Kalshi lists no KXINXU ladder that settles at 16:00, so the unit defined in Amendment 3 does not exist. Such a session is not eligible: it is listed as not eligible, not as missed, and does not count toward the 60 session threshold. So far this is 2026-11-27, which had only a 13:00 ladder. 2026-12-24 is the next one.
+- Collection route. A snapshot counts whether `collector.py` was run by the GitHub workflow, the Mac launchd job or by hand, as long as it meets the Amendment 3 rules (first run from 12:00 Eastern, before 14:00, two-sided quotes on at least 20 percent of option rows). The manifest records which snapshot was used; the commit history records how it was collected.
+- Count at this date: 8 eligible sessions (2026-11-25, 2026-11-30, 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-07, 2026-12-08), none missed, one not eligible (2026-11-27).
